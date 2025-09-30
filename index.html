@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save the Date - We're Getting Married!</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for elegant typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the page */
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Styling for the countdown timer circles */
+        .countdown-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(225, 29, 72, 0.25); /* Changed for better contrast */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4); /* Made border more visible */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Keyframe animation for fade-in effect */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .fade-in {
+            animation: fadeIn 1.5s ease-out forwards;
+        }
+        /* Hide scrollbars */
+        html, body {
+            overflow: hidden;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-200 via-rose-200 to-amber-100 flex items-center justify-center h-screen">
+
+    <!-- 
+        સંગીત ઉમેરવા માટે:
+        નીચેની લાઇનમાં 'music.mp3' ની જગ્યાએ તમારી મ્યુઝિક ફાઇલનું નામ લખો.
+        મ્યુઝિક ફાઇલ અને આ HTML ફાઇલ એક જ ફોલ્ડરમાં હોવા જોઈએ.
+    -->
+    <audio id="background-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Initial overlay to get user interaction for playing music -->
+    <div id="enter-overlay" class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 cursor-pointer">
+        <div class="text-center text-white p-8">
+            <h1 class="text-4xl font-playfair mb-4">You're Invited</h1>
+            <p class="text-lg mb-6">Tap to celebrate with us</p>
+            <button class="bg-white text-pink-500 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-pink-100 transition duration-300">
+                Enter
+            </button>
+        </div>
+    </div>
+
+    <!-- Main content container -->
+    <div id="main-content" class="hidden w-full max-w-md mx-auto text-center p-4 text-gray-800 relative fade-in h-full flex flex-col justify-between">
+        
+        <!-- Header Section -->
+        <header>
+            <h2 class="text-2xl md:text-3xl font-playfair tracking-wider mt-6">SAVE THE DATE</h2>
+            <p class="text-md md:text-lg mt-2">FOR THE WEDDING OF</p>
+        </header>
+
+        <!-- Main Info Section -->
+        <main class="flex flex-col items-center">
+            <!-- 
+                કપલનો ફોટો ઉમેરવા માટે:
+                નીચેની લાઇનમાં 'couple-photo.png' ની જગ્યાએ તમારી PNG ફાઇલનું નામ લખો.
+                ફોટો અને આ HTML ફાઇલ એક જ ફોલ્ડરમાં હોવા જોઈએ.
+            -->
+            <div class="my-4">
+                 <img src="couple-photo.png" alt="Couple's Photo" class="w-40 h-40 object-cover rounded-full shadow-lg border-4 border-white">
+            </div>
+            
+            <h1 class="text-5xl md:text-6xl font-playfair">Jons & Priyanshi</h1>
+            
+            <!-- Countdown Timer -->
+            <div id="countdown" class="flex justify-center space-x-2 md:space-x-4 my-6 text-white">
+                <div class="countdown-circle">
+                    <span id="days" class="text-2xl font-bold">00</span>
+                    <span class="text-xs">Days</span>
+                </div>
+                <div class="countdown-circle">
+                    <span id="hours" class="text-2xl font-bold">00</span>
+                    <span class="text-xs">Hours</span>
+                </div>
+                <div class="countdown-circle">
+                    <span id="minutes" class="text-2xl font-bold">00</span>
+                    <span class="text-xs">Mins</span>
+                </div>
+                <div class="countdown-circle">
+                    <span id="seconds" class="text-2xl font-bold">00</span>
+                    <span class="text-xs">Secs</span>
+                </div>
+            </div>
+
+            <p class="text-lg font-semibold tracking-widest" id="wedding-date-display"></p>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="text-xs text-gray-600 pb-4">
+            <p>Website Designed & Developed by : Shivshakti Graphics</p>
+            <p>Amreli, Gujarat | +91 99792 39095</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- સરળ સેટિંગ્સ ---
+        // અહીં લગ્નની તારીખ અને સમય બદલો.
+        // ફક્ત નીચે આપેલા નંબર જ બદલવાના છે.
+
+        const weddingYear = 2026;       // વર્ષ (દા.ત., 2025)
+        const weddingMonth = 02;        // મહિનો (1 થી 12, દા.ત., ડિસેમ્બર માટે 12)
+        const weddingDay = 20;          // દિવસ (1 થી 31)
+        const weddingHour = 10;         // કલાક (0 થી 23, સવારના 10 વાગ્યા માટે 10)
+        const weddingMinute = 0;        // મિનિટ (0 થી 59)
+        
+        // --- અહીંથી નીચે કોડ બદલવાની જરૂર નથી ---
+        
+        const weddingDate = new Date(weddingYear, weddingMonth - 1, weddingDay, weddingHour, weddingMinute, 0);
+
+        // Format the date for display
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('wedding-date-display').innerText = weddingDate.toLocaleDateString('en-US', dateOptions);
+
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        
+        const enterOverlay = document.getElementById('enter-overlay');
+        const mainContent = document.getElementById('main-content');
+        const music = document.getElementById('background-music');
+        let countdownInterval;
+
+        // Function to format time values (adds a leading zero if less than 10)
+        function formatTime(time) {
+            return time < 10 ? `0${time}` : time;
+        }
+
+        // Countdown logic
+        function countdown() {
+            const now = new Date();
+            const totalSeconds = (weddingDate - now) / 1000;
+
+            if (totalSeconds > 0) {
+                const days = Math.floor(totalSeconds / 3600 / 24);
+                const hours = Math.floor(totalSeconds / 3600) % 24;
+                const minutes = Math.floor(totalSeconds / 60) % 60;
+                const seconds = Math.floor(totalSeconds) % 60;
+
+                daysEl.innerText = formatTime(days);
+                hoursEl.innerText = formatTime(hours);
+                minutesEl.innerText = formatTime(minutes);
+                secondsEl.innerText = formatTime(seconds);
+            } else {
+                // What happens when the countdown is over
+                document.getElementById('countdown').innerHTML = "<div class='text-center text-xl font-playfair w-full text-rose-800'>The big day is here!</div>";
+                if(countdownInterval) clearInterval(countdownInterval);
+            }
+        }
+        
+        // Event listener for the enter button/overlay
+        enterOverlay.addEventListener('click', () => {
+            // Hide overlay
+            enterOverlay.style.display = 'none';
+            // Show main content
+            mainContent.classList.remove('hidden');
+            mainContent.classList.add('flex');
+
+            // Play music - user interaction allows autoplay
+            music.play().catch(error => {
+                console.log("Autoplay was prevented. User needs to interact with the page for music to play.", error);
+            });
+
+            // Start the countdown
+            countdown(); // Initial call
+            countdownInterval = setInterval(countdown, 1000);
+        });
+
+    </script>
+
+</body>
+</html>
+
